@@ -1,0 +1,216 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.app-header__inner {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--page-padding-x) 10px;
+}
+
+.app-header__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+}
+
+.app-header__brand {
+  display: none;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.app-header__nav {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+}
+
+.app-header__nav-link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: 6px 0;
+  transition: color 0.15s ease;
+}
+
+.app-header__nav-link:hover {
+  color: var(--color-text-primary);
+}
+
+.app-header__nav-link--active {
+  color: var(--color-teal-dark);
+}
+
+.app-header__nav-link--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-teal);
+}
+
+.app-header__mobile-center {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.app-header__greeting {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-header__greeting--mobile {
+  text-align: center;
+}
+
+.app-header__greeting--desktop {
+  display: none;
+}
+
+.app-header__actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-header__auth-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--color-teal);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--color-teal);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.app-header__auth-link:hover {
+  background-color: var(--color-teal-dark);
+  border-color: var(--color-teal-dark);
+}
+
+.app-header__auth-link:active {
+  transform: scale(0.97);
+}
+
+.app-header__logout-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-light);
+  background-color: var(--color-bg-app);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.app-header__logout-btn:hover {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.app-header__bell-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--color-bg-app);
+  border: 1px solid var(--color-border-light);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.app-header__bell-btn:hover {
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.1);
+}
+
+.app-header__bell-btn:active {
+  transform: scale(0.95);
+}
+
+.app-header__bell-dot {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--color-teal);
+  border: 1.5px solid #ffffff;
+}
+
+@media (min-width: 768px) {
+  .app-header {
+    border-bottom: 1px solid var(--color-border-light);
+  }
+
+  .app-header__inner {
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    padding: 14px var(--page-padding-x);
+  }
+
+  .app-header__brand {
+    display: inline;
+  }
+
+  .app-header__nav {
+    display: flex;
+  }
+
+  .app-header__mobile-center {
+    display: none;
+  }
+
+  .app-header__greeting--desktop {
+    display: block;
+    font-size: 14px;
+  }
+
+  .app-header__actions {
+    gap: 12px;
+  }
+
+  .app-header__auth-link {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}

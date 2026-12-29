@@ -1,0 +1,127 @@
+.custom-trip {
+  margin-top: 28px;
+  padding: 0 32px;
+}
+
+.custom-trip__card {
+  padding: 22px 22px 24px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #f8fdfd 0%, #eaf8f8 58%, #e2f5f6 100%);
+  border: 1px solid #dcf0f1;
+  box-shadow: 0 8px 24px rgba(56, 152, 157, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.custom-trip__content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.custom-trip__icon-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--color-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(81, 179, 184, 0.14);
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.custom-trip__title {
+  margin: 0 0 10px;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.custom-trip__desc {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.48;
+  color: #363d49;
+}
+
+.custom-trip__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 24px;
+  border-radius: 6px;
+  background-color: var(--color-teal);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(81, 179, 184, 0.28);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.custom-trip__btn:hover {
+  background-color: var(--color-teal-dark);
+  transform: translateY(-1px);
+}
+
+@media (min-width: 768px) {
+  .custom-trip {
+    margin-top: 48px;
+    padding: 0 var(--page-padding-x);
+  }
+
+  .custom-trip__card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 44px;
+    border-radius: 20px;
+    gap: 32px;
+  }
+
+  .custom-trip__content {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    max-width: 680px;
+  }
+
+  .custom-trip__icon-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    margin-bottom: 0;
+  }
+
+  .custom-trip__icon-box svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .custom-trip__title {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+
+  .custom-trip__mobile-br {
+    display: none;
+  }
+
+  .custom-trip__desc {
+    font-size: 14.5px;
+  }
+
+  .custom-trip__btn {
+    padding: 14px 32px;
+    font-size: 14px;
+    border-radius: 8px;
+  }
+}

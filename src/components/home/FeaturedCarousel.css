@@ -1,0 +1,70 @@
+.featured-carousel {
+  padding: 20px var(--page-padding-x) 0;
+}
+
+.featured-carousel__viewport {
+  overflow: hidden;
+  padding: 4px 0 8px;
+  margin: -4px 0 -8px;
+}
+
+.featured-carousel__track {
+  display: flex;
+  transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.featured-carousel__slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0 2px;
+}
+
+.featured-carousel__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.featured-carousel__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #d4e8e9;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.featured-carousel__dot--active {
+  width: 7px;
+  height: 7px;
+  background-color: var(--color-teal);
+}
+
+@media (min-width: 768px) {
+  .featured-carousel {
+    padding: 0;
+  }
+
+  .featured-carousel__viewport {
+    border-radius: 18px;
+  }
+
+  .featured-carousel__dots {
+    margin-top: 14px;
+  }
+
+  .featured-carousel__dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .featured-carousel__dot--active {
+    width: 24px;
+    height: 8px;
+    border-radius: var(--radius-full);
+  }
+}

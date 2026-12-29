@@ -1,0 +1,157 @@
+.panorama {
+  margin-top: 18px;
+}
+
+.panorama__row {
+  display: flex;
+  gap: 12px;
+  padding: 4px var(--page-padding-x) 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--page-padding-x);
+}
+
+.panorama__row::after {
+  content: '';
+  flex: 0 0 1px;
+}
+
+.panorama__card {
+  position: relative;
+  flex: 0 0 154px;
+  height: 214px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+  scroll-snap-align: start;
+  display: block;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.panorama__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.panorama__card:hover .panorama__image {
+  transform: scale(1.05);
+}
+
+.panorama__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.08) 0%,
+    rgba(0, 0, 0, 0) 48%,
+    rgba(10, 14, 24, 0.82) 100%
+  );
+}
+
+.panorama__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 8px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  border-radius: 6px;
+}
+
+.panorama__meta {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.panorama__country-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.panorama__country {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.panorama__city {
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 768px) {
+  .panorama {
+    margin-top: 44px;
+  }
+
+  .panorama__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    overflow-x: visible;
+  }
+
+  .panorama__row::after {
+    display: none;
+  }
+
+  .panorama__card {
+    flex: unset;
+    width: 100%;
+    height: 290px;
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .panorama__card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .panorama__badge {
+    top: 14px;
+    left: 14px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    border-radius: 8px;
+  }
+
+  .panorama__meta {
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    gap: 4px;
+  }
+
+  .panorama__country {
+    font-size: 22px;
+  }
+
+  .panorama__city {
+    font-size: 13.5px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .panorama__row {
+    gap: 24px;
+  }
+
+  .panorama__card {
+    height: 340px;
+  }
+}
