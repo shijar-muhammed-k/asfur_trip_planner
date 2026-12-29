@@ -2,3 +2,7 @@ fastapi[standard]
 python-dotenv
 redis
 pgvector
+sqlalchemy
+psycopg[binary]
+alembic
+psycopg2
