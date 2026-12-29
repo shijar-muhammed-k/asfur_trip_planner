@@ -4,7 +4,7 @@ This initial setup runs the trip planner API, PostgreSQL and Redis locally with 
 
 | Service | Technology | Purpose |
 | --- | --- | --- |
-| `web` | Python 3.14 and FastAPI (`fastapi[standard]`) | Serves the API with automatic reload during development |
+| `api` | Python 3.14 and FastAPI (`fastapi[standard]`) | Serves the API with automatic reload during development |
 | `db` | PostgreSQL 17 with pgvector (`pgvector/pgvector:pg17`) | Stores application data and supports vector columns |
 | `redis` | Redis | Provides a cache for frequently requested data |
 
