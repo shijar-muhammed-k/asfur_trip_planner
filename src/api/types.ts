@@ -54,16 +54,75 @@ export interface ApiDeparture {
   itineraries: ApiItinerary[];
 }
 
+export type PaymentProvider = 'stripe' | 'razorpay';
+
 export interface BookingRequestPayload {
   total_passengers: number;
+  payment_provider: PaymentProvider;
   coupon_code?: string;
 }
 
 export interface BookingResponse {
   status?: string;
   message?: string;
+  id?: number;
+  payment_url?: string;
+  created_at?: string;
   total_amount?: number;
   discount_amount?: number;
+}
+
+export interface ApiBookingPackageSummary {
+  id: number;
+  name: string;
+  images?: string[];
+  destination?: ApiDestination | null;
+}
+
+export interface ApiBookingDepartureSummary {
+  id: number;
+  start_date?: string;
+  end_date?: string;
+  start_from?: string;
+  end_from?: string;
+  stay_place?: string;
+  travel_mode_to?: string;
+  travel_mode_from?: string;
+  package_id?: number;
+  package?: ApiBookingPackageSummary | null;
+}
+
+export interface ApiBooking {
+  id: number;
+  departure_id: number;
+  passenger_id?: string;
+  total_passengers: number;
+  amount: number | string;
+  payment_status: string;
+  payment_url?: string | null;
+  payment_provider?: string | null;
+  created_at?: string;
+  updated_at?: string;
+  departure?: ApiBookingDepartureSummary | null;
+}
+
+export type MyBookingsApiResponse =
+  | ApiBooking[]
+  | { data?: ApiBooking[]; bookings?: ApiBooking[] };
+
+export function normalizeBookingsResponse(
+  response: MyBookingsApiResponse,
+): ApiBooking[] {
+  if (Array.isArray(response)) {
+    return response;
+  }
+  if (response && Array.isArray(response.data)) {
+    return response.data;
+  }
+  if (response && Array.isArray(response.bookings)) {
+    return response.bookings;
+  }
+  return [];
 }
 
 export interface ApiPackage {

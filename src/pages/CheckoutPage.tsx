@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import {
     AlertCircle,
     ArrowLeft,
     Building2,
     Calendar,
     CheckCircle2,
+    CreditCard,
     Lock,
     MapPin,
     Minus,
@@ -23,6 +24,7 @@ import {
     type ApiPackage,
     type BookingRequestPayload,
     type BookingResponse,
+    type PaymentProvider,
 } from "../api/types";
 import { DirhamIcon } from "../components/ui/DirhamIcon";
 import { useAuth } from "../context/auth";
@@ -80,6 +82,7 @@ function formatMoney(amount: number): string {
 export function CheckoutPage() {
     const { packageId, departureId } = useParams();
     const location = useLocation();
+    const navigate = useNavigate();
     const { isAuthenticated } = useAuth();
 
     const navState = location.state as CheckoutLocationState | null;
@@ -96,6 +99,8 @@ export function CheckoutPage() {
     const [reloadTick, setReloadTick] = useState(0);
 
     const [seats, setSeats] = useState(1);
+    const [paymentProvider, setPaymentProvider] =
+        useState<PaymentProvider>("stripe");
     const [couponInput, setCouponInput] = useState("");
     const [appliedCoupon, setAppliedCoupon] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -207,12 +212,41 @@ export function CheckoutPage() {
         try {
             const payload: BookingRequestPayload = {
                 total_passengers: effectiveSeats,
+                payment_provider: paymentProvider,
                 ...(finalCoupon ? { coupon_code: finalCoupon } : {}),
             };
             const response = await post<BookingResponse, BookingRequestPayload>(
                 `/packages/book/${departure.id}/`,
                 payload,
             );
+
+            const paymentUrl = response?.payment_url?.trim();
+            if (paymentUrl) {
+                try {
+                    const parsed = new URL(paymentUrl, window.location.origin);
+                    if (
+                        response?.id &&
+                        !parsed.searchParams.has("booking_id")
+                    ) {
+                        parsed.searchParams.set(
+                            "booking_id",
+                            String(response.id),
+                        );
+                    }
+                    if (parsed.origin === window.location.origin) {
+                        navigate(
+                            `${parsed.pathname}${parsed.search}${parsed.hash}`,
+                        );
+                        return;
+                    }
+                    window.location.assign(parsed.toString());
+                    return;
+                } catch {
+                    // Fall through to direct browser redirect
+                }
+                window.location.assign(paymentUrl);
+                return;
+            }
 
             if (typeof response?.total_amount === "number") {
                 setConfirmedTotal(response.total_amount);
@@ -657,6 +691,67 @@ export function CheckoutPage() {
                                         Pending price from API
                                     </span>
                                 )}
+                            </div>
+                        </div>
+
+                        {/* Payment Provider */}
+                        <div className="checkout-provider">
+                            <span
+                                id="checkout-provider-label"
+                                className="checkout-provider__label"
+                            >
+                                <CreditCard size={14} />
+                                <span>Payment provider</span>
+                            </span>
+
+                            <div
+                                className="checkout-provider__grid"
+                                role="radiogroup"
+                                aria-labelledby="checkout-provider-label"
+                            >
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={paymentProvider === "stripe"}
+                                    className={`checkout-provider__option checkout-provider__option--stripe ${
+                                        paymentProvider === "stripe"
+                                            ? "checkout-provider__option--active"
+                                            : ""
+                                    }`}
+                                    onClick={() => setPaymentProvider("stripe")}
+                                    disabled={isSubmitting || isSoldOut}
+                                >
+                                    <span className="checkout-provider__name">
+                                        Stripe
+                                    </span>
+                                    <span className="checkout-provider__desc">
+                                        Card checkout
+                                    </span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={
+                                        paymentProvider === "razorpay"
+                                    }
+                                    className={`checkout-provider__option checkout-provider__option--razorpay ${
+                                        paymentProvider === "razorpay"
+                                            ? "checkout-provider__option--active"
+                                            : ""
+                                    }`}
+                                    onClick={() =>
+                                        setPaymentProvider("razorpay")
+                                    }
+                                    disabled={isSubmitting || isSoldOut}
+                                >
+                                    <span className="checkout-provider__name">
+                                        Razorpay
+                                    </span>
+                                    <span className="checkout-provider__desc">
+                                        Card / UPI / Bank
+                                    </span>
+                                </button>
                             </div>
                         </div>
 

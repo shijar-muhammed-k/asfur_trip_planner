@@ -46,6 +46,16 @@ export function AppHeader({ hasUnreadNotifications = false }: AppHeaderProps) {
                     >
                         Packages
                     </NavLink>
+                    {user?.role === "customer" && (
+                        <NavLink
+                            to="/my-bookings"
+                            className={({ isActive }) =>
+                                `app-header__nav-link ${isActive ? "app-header__nav-link--active" : ""}`
+                            }
+                        >
+                            My Bookings
+                        </NavLink>
+                    )}
                     {user?.role === "provider" && (
                         <>
                             <NavLink

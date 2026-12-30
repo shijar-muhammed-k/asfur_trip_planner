@@ -429,6 +429,92 @@
   font-size: 15px;
 }
 
+/* Payment provider selector */
+.checkout-provider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.checkout-provider__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.checkout-provider__label svg {
+  color: var(--color-teal-dark);
+}
+
+.checkout-provider__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.checkout-provider__option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--color-border);
+  background-color: var(--color-bg-app);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.checkout-provider__option:hover:not(:disabled) {
+  background-color: var(--color-bg-subtle);
+}
+
+.checkout-provider__option:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.checkout-provider__name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.checkout-provider__desc {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.checkout-provider__option--stripe.checkout-provider__option--active {
+  border-color: #635bff;
+  background-color: #f4f3ff;
+  box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.14);
+}
+
+.checkout-provider__option--stripe.checkout-provider__option--active
+  .checkout-provider__name {
+  color: #4f46e5;
+}
+
+.checkout-provider__option--razorpay.checkout-provider__option--active {
+  border-color: #2b84ea;
+  background-color: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(43, 132, 234, 0.14);
+}
+
+.checkout-provider__option--razorpay.checkout-provider__option--active
+  .checkout-provider__name {
+  color: #1d64c8;
+}
+
 /* Shared buttons */
 .checkout-btn {
   display: inline-flex;
