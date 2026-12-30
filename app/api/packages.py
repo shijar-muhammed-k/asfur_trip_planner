@@ -1,9 +1,11 @@
 import json
 from typing_extensions import Annotated
+from uuid import UUID
+import math
 
 from fastapi import APIRouter, Depends, Form, status, HTTPException
-from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy import select, func
+from sqlalchemy.orm import Session, joinedload, selectinload
 from redis_fastapi import AsyncRedisDep
 from fastapi.encoders import jsonable_encoder
 
@@ -11,49 +13,137 @@ from core.identity import get_current_user
 from schemas.user import UserSchema
 from db.database import get_db
 from models.packages import Package
+from models.departures import Departure
 from models.destinations import Destination
-from schemas.packages import PackageGetSchema, PackagePostSchema, PackageEditSchema
+from schemas.packages import PackageGetSchema, PackagePostSchema, PackageEditSchema, PaginatedPackagesSchema
 from common.uploads import save_image
 
 router = APIRouter()
 
 @router.get("/")
-async def read_packages(redis: AsyncRedisDep, db: Session = Depends(get_db)):
-    packages_cached = await redis.get("packages")
+async def get_packages(
+    redis: AsyncRedisDep,
+    page: int = 1,
+    limit: int = 24,
+    search: str | None = None,
+    destination_id: UUID | None = None,
+    db: Session = Depends(get_db)
+) -> PaginatedPackagesSchema:
+    filters = []
+    if search is not None:
+        filters.append(Package.name.ilike(f"%{search}%"))
+    if destination_id is not None:
+        filters.append(Package.destination_id == destination_id)
+        
+    offset = (page - 1) * limit
+    if search is None or destination_id is None:
+        query = select(Package).options(
+            joinedload(Package.destination)
+            .joinedload(Destination.country),
+            
+            selectinload(Package.departures)
+            .selectinload(Departure.itineraries)
+        )
+    else:
+        query = select(Package).options(
+            joinedload(Package.destination)
+            .joinedload(Destination.country),
+            
+            selectinload(Package.departures)
+            .selectinload(Departure.itineraries)
+        ).where(*filters)
+
+    cache_key = f"packages:{page}:{limit}"
+    packages_cached = await redis.get(cache_key)
+    
     if packages_cached:
         print("Returning packages from cache")
         return json.loads(packages_cached)
-    query = select(Package).options(joinedload(Package.destination).joinedload(Destination.country))
-    packages = db.scalars(query).all()
     
-    response = [
+    count_query = select(func.count(Package.id)).where(*filters)
+    total_count = db.scalar(count_query)
+
+    query = query.order_by(Package.id.asc())
+
+    packages = db.scalars(query.limit(limit).offset(offset)).all()
+    
+    data = [
         PackageGetSchema.model_validate(package, from_attributes=True)
         for package in packages
     ]
+    
+    response = PaginatedPackagesSchema(
+        data = data,
+        total = total_count,
+        page = page,
+        per_page = limit,
+        pages = math.ceil(total_count/limit),
+    )
+    
+    await redis.set(cache_key, json.dumps(jsonable_encoder(response)), ex=60)
 
     return response
 
 
 @router.get("/my-packages")
-async def read_packages(
+async def get_user_packages(
     redis: AsyncRedisDep,
+    page: int = 1,
+    limit: int = 24,
+    search: str | None = None,
+    destination_id: UUID | None = None,
     db: Session = Depends(get_db),
     user: Depends = Depends(get_current_user)
-):
-    packages_cached = await redis.get(f"packages{user.id}")
-    if packages_cached:
-        print("Returning packages from cache")
-        return json.loads(packages_cached)
+) -> PaginatedPackagesSchema:
+    filters = [Package.user_id == user.id]
+    if search is not None:
+        filters.append(Package.name.ilike(f"%{search}%"))
+    if destination_id is not None:
+        filters.append(Package.destination_id == destination_id)
+        
+    offset = (page - 1) * limit
     
-    query = select(Package).options(joinedload(Package.destination).joinedload(Destination.country)).where(Package.user_id==user.id)
-    packages = db.scalars(query).all()
+    cache_key = f"packages:mine:{user.id}:{page}:{limit}"
+    use_cache = search is None and destination_id is None
+    
+    if use_cache:
+        packages_cached = await redis.get(cache_key)
 
-    await redis.set(f"packages{user.id}", json.dumps(jsonable_encoder(packages)))
+        if packages_cached:
+            print("Returning packages from cache")
+            return PaginatedPackagesSchema.model_validate_json(
+                packages_cached
+            )
+
+    query = select(Package).options(
+        joinedload(Package.destination)
+        .joinedload(Destination.country),
+        
+        selectinload(Package.departures)
+        .selectinload(Departure.itineraries)
+    ).where(*filters)
     
-    response = [
+    count_query = select(func.count(Package.id)).where(*filters)
+    total_count = db.scalar(count_query)
+
+    query = query.order_by(Package.id.asc())
+
+    packages = db.scalars(query.limit(limit).offset(offset)).all()
+
+    data = [
         PackageGetSchema.model_validate(package, from_attributes=True)
         for package in packages
     ]
+    
+    response = PaginatedPackagesSchema(
+        data= data,
+        total= total_count,
+        page= page,
+        per_page= limit,
+        pages= math.ceil(total_count/limit),
+    )
+    
+    await redis.set(cache_key, json.dumps(jsonable_encoder(response)), ex=60)
 
     return response
 
@@ -76,8 +166,7 @@ async def create_package(
     db.add(package)
     db.commit()
 
-    if await redis.exists("packages"):
-        await redis.delete("packages")
+    await clear_packages_cache(redis)
 
     response = PackageGetSchema.model_validate(package, from_attributes=True)
     return response
@@ -132,6 +221,20 @@ async def update_package_details(
         package, from_attributes=True
     )
 
-    await redis.delete(f"packages{user.id}")
+    await clear_packages_cache(redis)
 
     return response
+
+
+async def clear_packages_cache(redis: AsyncRedisDep):
+    keys = []
+
+    async for key in redis.scan_iter(match="packages:*", count=100):
+        keys.append(key)
+
+        if len(keys) >= 100:
+            await redis.unlink(*keys)
+            keys.clear()
+
+    if keys:
+        await redis.unlink(*keys)
