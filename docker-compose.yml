@@ -2,10 +2,14 @@ services:
   api:
     build: .
     container_name: asfur_trip_planner
+    environment:
+      TEST_MODE: ${TEST_MODE}
+      SEED_DATA: ${SEED_DATA}
     ports:
         - "8000:8000"
     volumes:
         - ./app:/app
+        - ./scripts:/app/scripts
     env_file:
         - .env
 

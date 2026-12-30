@@ -8,3 +8,4 @@ alembic
 psycopg2
 pwdlib[argon2]
 pyjwt
+fastapi-redis-sdk
