@@ -25,13 +25,13 @@ def user_signup(data: SignupSchema, db: Session = Depends(get_db)) -> SignUpResp
 
         raise HTTPException(status_code=400, detail="Error occurred while signing up")
 
-    print(user)
     access_token = create_access_token(data={"body": str(user.id)})
     
     return SignUpResponseSchema(
         message="User signed up successfully",
         token=access_token,
-        name=user.name
+        name=user.name,
+        role=user.role
     )
 
 
@@ -49,5 +49,6 @@ def user_login(data: LoginSchema, db: Session = Depends(get_db)) -> LoginRespons
     return LoginResponseSchema(
         message="User logged in successfully",
         token=access_token,
-        name=result.name
+        name=result.name,
+        role=result.role
     )

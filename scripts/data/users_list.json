@@ -1,0 +1,322 @@
+[
+  {
+    "name": "user1",
+    "email": "user1@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7665545540",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user2",
+    "email": "user2@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8132264048",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user3",
+    "email": "user3@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8097161408",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user4",
+    "email": "user4@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8344879629",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user5",
+    "email": "user5@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7753222249",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user6",
+    "email": "user6@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8568152984",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user7",
+    "email": "user7@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7698217018",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user8",
+    "email": "user8@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9333009138",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user9",
+    "email": "user9@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8457192620",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user10",
+    "email": "user10@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8937461584",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user11",
+    "email": "user11@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7305735260",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user12",
+    "email": "user12@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7740007540",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user13",
+    "email": "user13@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7633209359",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user14",
+    "email": "user14@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8956219825",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user15",
+    "email": "user15@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9654510383",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user16",
+    "email": "user16@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9613229042",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user17",
+    "email": "user17@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8172467492",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user18",
+    "email": "user18@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7982820169",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user19",
+    "email": "user19@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9184010457",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "name": "user20",
+    "email": "user20@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7062121088",
+    "role": "customer",
+    "id": null
+  },
+  {
+    "id": "8a3027d0-4df8-4189-96fd-f5195df58d6e",
+    "name": "provider1",
+    "email": "provider1@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8706104850",
+    "role": "provider"
+  },
+  {
+    "id": "d0881dc6-3a87-4dbb-9093-2b5595eed714",
+    "name": "provider2",
+    "email": "provider2@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7571211199",
+    "role": "provider"
+  },
+  {
+    "id": "13addd9d-2444-4970-95ec-fb8a304f1d58",
+    "name": "provider3",
+    "email": "provider3@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8164100025",
+    "role": "provider"
+  },
+  {
+    "id": "98a26dad-1d32-4e09-86da-7b685059f81a",
+    "name": "provider4",
+    "email": "provider4@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8981640757",
+    "role": "provider"
+  },
+  {
+    "id": "8f50da08-9606-40ce-8f8c-7e6ad366d577",
+    "name": "provider5",
+    "email": "provider5@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7034673182",
+    "role": "provider"
+  },
+  {
+    "id": "a592d25c-717a-4200-a452-89e492b5b93f",
+    "name": "provider6",
+    "email": "provider6@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9037665570",
+    "role": "provider"
+  },
+  {
+    "id": "efe29509-b019-4de6-84da-956906b08fd1",
+    "name": "provider7",
+    "email": "provider7@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7877922543",
+    "role": "provider"
+  },
+  {
+    "id": "c1632a31-7c6c-470d-9aff-5cf0a6500d5a",
+    "name": "provider8",
+    "email": "provider8@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9080567360",
+    "role": "provider"
+  },
+  {
+    "id": "0d667059-d9a8-48b8-a623-aa34b49caacb",
+    "name": "provider9",
+    "email": "provider9@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8735087444",
+    "role": "provider"
+  },
+  {
+    "id": "d3389ec1-ca95-4b59-a037-de05443f8e46",
+    "name": "provider10",
+    "email": "provider10@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8309665499",
+    "role": "provider"
+  },
+  {
+    "id": "798c95d8-c756-473e-8166-17c24aa0d129",
+    "name": "provider11",
+    "email": "provider11@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8502116923",
+    "role": "provider"
+  },
+  {
+    "id": "fbb30167-dff3-4d0d-8435-e93ff8067fa6",
+    "name": "provider12",
+    "email": "provider12@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7682639293",
+    "role": "provider"
+  },
+  {
+    "id": "14cbb6fe-5cd8-4172-9286-e8b90af17dd9",
+    "name": "provider13",
+    "email": "provider13@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9061342357",
+    "role": "provider"
+  },
+  {
+    "id": "9b06c975-f0b8-4dc7-a5cf-04d58408fbc5",
+    "name": "provider14",
+    "email": "provider14@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7461806890",
+    "role": "provider"
+  },
+  {
+    "id": "27b40016-388e-4c1c-8acf-697a226a36bf",
+    "name": "provider15",
+    "email": "provider15@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "7346897336",
+    "role": "provider"
+  },
+  {
+    "id": "d3e50d07-df61-44d3-b863-2a1d19be7cda",
+    "name": "provider16",
+    "email": "provider16@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8186551772",
+    "role": "provider"
+  },
+  {
+    "id": "b2f48307-cf80-4276-9479-aa8375de6320",
+    "name": "provider17",
+    "email": "provider17@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9130366696",
+    "role": "provider"
+  },
+  {
+    "id": "1ae94a8d-e887-40de-9d96-d7dcecb07661",
+    "name": "provider18",
+    "email": "provider18@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8650123543",
+    "role": "provider"
+  },
+  {
+    "id": "599b65fc-950c-46ab-a4a5-4c88b7bb8154",
+    "name": "provider19",
+    "email": "provider19@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "8726368504",
+    "role": "provider"
+  },
+  {
+    "id": "223a5ba4-dde0-4f55-b950-8b085c06d23b",
+    "name": "provider20",
+    "email": "provider20@example.com",
+    "password": "TravelTest@123",
+    "phone_number": "9160398370",
+    "role": "provider"
+  }
+]

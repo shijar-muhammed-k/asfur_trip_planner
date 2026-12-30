@@ -1,3 +1,5 @@
 .env
 **/__pycache__/
 **/*.pyc
+.Ds_Store
+**/uploads/**
