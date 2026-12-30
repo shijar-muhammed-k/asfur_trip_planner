@@ -63,6 +63,26 @@ export interface ApiPackage {
   departures?: ApiDeparture[];
 }
 
+export interface CreateItineraryPayload {
+  day_sequence: number;
+  description: string;
+}
+
+export interface CreateDeparturePayload {
+  price: number;
+  start_date: string;
+  end_date: string;
+  start_from: string;
+  end_from: string;
+  total_seat: number;
+  available_seat: number;
+  stay_place: string;
+  travel_mode_to: string;
+  travel_mode_from: string;
+  destination_id: string;
+  itineraries: CreateItineraryPayload[];
+}
+
 export interface CreatePackageResponse {
   message: string;
 }

@@ -18,10 +18,16 @@ import { get, getApiErrorMessage, post } from '../api/api';
 import {
   extractDestinationOptions,
   normalizePackagesResponse,
+  type CreateDeparturePayload,
   type CreatePackageResponse,
   type DestinationOption,
   type PackagesApiResponse,
 } from '../api/types';
+import { DeparturesBuilder } from '../components/packages/DeparturesBuilder';
+import {
+  createEmptyDeparture,
+  type DepartureDraft,
+} from '../components/packages/departureDrafts';
 import { useAuth } from '../context/auth';
 import './AddPackagePage.css';
 
@@ -59,6 +65,9 @@ export function AddPackagePage() {
   const [destinationSearch, setDestinationSearch] = useState('');
   const [destinationId, setDestinationId] = useState('');
   const [selectedImages, setSelectedImages] = useState<SelectedImageFile[]>([]);
+  const [departures, setDepartures] = useState<DepartureDraft[]>(() => [
+    createEmptyDeparture(),
+  ]);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -250,12 +259,126 @@ export function AddPackagePage() {
       return;
     }
 
+    const departuresPayload: CreateDeparturePayload[] = [];
+    for (let i = 0; i < departures.length; i += 1) {
+      const dep = departures[i];
+      const depLabel = `Departure ${i + 1}`;
+
+      if (!dep.start_date || !dep.end_date) {
+        setSubmitError(`${depLabel}: Please select both start and end dates.`);
+        return;
+      }
+
+      if (dep.end_date < dep.start_date) {
+        setSubmitError(
+          `${depLabel}: End date must be on or after the start date.`,
+        );
+        return;
+      }
+
+      const startFrom = dep.start_from.trim();
+      const endFrom = dep.end_from.trim();
+      const stayPlace = dep.stay_place.trim();
+      const travelModeTo = dep.travel_mode_to.trim();
+      const travelModeFrom = dep.travel_mode_from.trim();
+
+      if (!startFrom || !endFrom) {
+        setSubmitError(
+          `${depLabel}: Please enter both departure from and arrival city.`,
+        );
+        return;
+      }
+
+      if (!travelModeTo || !travelModeFrom) {
+        setSubmitError(
+          `${depLabel}: Please enter both outbound and return travel modes.`,
+        );
+        return;
+      }
+
+      if (!stayPlace) {
+        setSubmitError(`${depLabel}: Please enter the stay place.`);
+        return;
+      }
+
+      const price = Number(dep.price);
+      if (dep.price.trim() === '' || !Number.isFinite(price) || price < 0) {
+        setSubmitError(`${depLabel}: Please enter a valid non-negative price.`);
+        return;
+      }
+
+      const totalSeat = Number(dep.total_seat);
+      if (!Number.isInteger(totalSeat) || totalSeat < 1) {
+        setSubmitError(
+          `${depLabel}: Total seats must be a whole number of at least 1.`,
+        );
+        return;
+      }
+
+      const availableSeat = Number(dep.available_seat);
+      if (
+        dep.available_seat.trim() === '' ||
+        !Number.isInteger(availableSeat) ||
+        availableSeat < 0 ||
+        availableSeat > totalSeat
+      ) {
+        setSubmitError(
+          `${depLabel}: Available seats must be between 0 and ${totalSeat}.`,
+        );
+        return;
+      }
+
+      const itinerariesPayload = [];
+      for (let j = 0; j < dep.itineraries.length; j += 1) {
+        const itin = dep.itineraries[j];
+        const daySeq = Number(itin.day_sequence);
+        const itinDesc = itin.description.trim();
+
+        if (!Number.isInteger(daySeq) || daySeq < 1) {
+          setSubmitError(
+            `${depLabel}, Itinerary #${j + 1}: Day number must be at least 1.`,
+          );
+          return;
+        }
+
+        if (!itinDesc) {
+          setSubmitError(
+            `${depLabel}, Day ${daySeq}: Please enter an itinerary description.`,
+          );
+          return;
+        }
+
+        itinerariesPayload.push({
+          day_sequence: daySeq,
+          description: itinDesc,
+        });
+      }
+
+      departuresPayload.push({
+        price,
+        start_date: dep.start_date,
+        end_date: dep.end_date,
+        start_from: startFrom,
+        end_from: endFrom,
+        total_seat: totalSeat,
+        available_seat: availableSeat,
+        stay_place: stayPlace,
+        travel_mode_to: travelModeTo,
+        travel_mode_from: travelModeFrom,
+        destination_id: destinationId,
+        itineraries: itinerariesPayload,
+      });
+    }
+
     const formData = new FormData();
     formData.append('name', trimmedName);
     formData.append('description', trimmedDescription);
     formData.append('destination_id', destinationId);
     for (const item of selectedImages) {
       formData.append('images', item.file);
+    }
+    if (departuresPayload.length > 0) {
+      formData.append('departures', JSON.stringify(departuresPayload));
     }
 
     setIsSubmitting(true);
@@ -274,6 +397,7 @@ export function AddPackagePage() {
       setSelectedCountry('');
       setDestinationSearch('');
       setDestinationId('');
+      setDepartures([createEmptyDeparture()]);
       clearSelectedImages();
     } catch (err) {
       setSubmitError(
@@ -603,6 +727,14 @@ export function AddPackagePage() {
             </div>
           )}
         </div>
+
+        {/* Departures & Itineraries */}
+        <DeparturesBuilder
+          departures={departures}
+          onChange={setDepartures}
+          defaultEndFrom={selectedDestination?.destination ?? ''}
+          disabled={isSubmitting}
+        />
 
         <div className="add-pkg-form__actions">
           <Link to="/packages" className="add-pkg-btn add-pkg-btn--secondary">
