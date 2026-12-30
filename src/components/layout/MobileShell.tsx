@@ -18,6 +18,7 @@ export function MobileShell() {
           <span className="app-footer__brand">Asfur</span>
           <nav className="app-footer__links" aria-label="Footer navigation">
             <Link to="/">Home</Link>
+            <Link to="/packages">Packages</Link>
             <Link to="/discover">Discover</Link>
             <Link to="/offers">Offers</Link>
             <Link to="/custom-trip">Custom Trip</Link>

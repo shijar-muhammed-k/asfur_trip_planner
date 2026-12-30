@@ -1,14 +1,20 @@
 import { createContext, useContext } from 'react';
+import type { UserRole } from '../api/types';
+
+export type { UserRole };
 
 export interface AuthUser {
   name: string;
   email: string;
   phone?: string;
+  role?: UserRole;
 }
 
 export interface AuthContextValue {
   user: AuthUser | null;
-  login: (user: AuthUser) => void;
+  token: string | null;
+  isAuthenticated: boolean;
+  login: (user: AuthUser, token: string, remember?: boolean) => void;
   logout: () => void;
 }
 

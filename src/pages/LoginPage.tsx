@@ -1,31 +1,31 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { getApiErrorMessage, post } from '../api/api';
+import type { AuthResponse, LoginPayload } from '../api/types';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { useAuth } from '../context/auth';
 import '../components/auth/AuthForm.css';
 
-function deriveNameFromEmail(email: string): string {
-  const localPart = email.split('@')[0] ?? 'Traveler';
-  const cleaned = localPart.replace(/[._-]+/g, ' ').trim();
-  if (!cleaned) return 'Traveler';
-  return cleaned
-    .split(/\s+/)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(' ');
+interface LocationState {
+  from?: string;
 }
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const redirectTo = (location.state as LocationState | null)?.from || '/';
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
@@ -35,17 +35,28 @@ export function LoginPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters.');
-      return;
-    }
+    setIsSubmitting(true);
+    try {
+      const response = await post<AuthResponse, LoginPayload>('/auth/login', {
+        email: trimmedEmail,
+        password,
+      });
 
-    // Store authenticated user in context (API integration can plug in here)
-    login({
-      name: deriveNameFromEmail(trimmedEmail),
-      email: trimmedEmail,
-    });
-    navigate('/');
+      login(
+        {
+          name: response.name,
+          email: trimmedEmail,
+          role: response.role,
+        },
+        response.token,
+        rememberMe,
+      );
+      navigate(redirectTo, { replace: true });
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Unable to log in. Please try again.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -77,6 +88,7 @@ export function LoginPage() {
               placeholder="hassan@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -95,12 +107,14 @@ export function LoginPage() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={isSubmitting}
             />
             <button
               type="button"
               className="auth-form__toggle-pw"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              disabled={isSubmitting}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -114,6 +128,7 @@ export function LoginPage() {
               className="auth-form__checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
+              disabled={isSubmitting}
             />
             <span>Remember me</span>
           </label>
@@ -123,8 +138,12 @@ export function LoginPage() {
           </Link>
         </div>
 
-        <button type="submit" className="auth-form__submit">
-          Log in
+        <button
+          type="submit"
+          className="auth-form__submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Logging in...' : 'Log in'}
         </button>
       </form>
     </AuthLayout>

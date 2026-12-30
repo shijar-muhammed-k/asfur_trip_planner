@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
+import { Briefcase, Eye, EyeOff, Lock, Mail, Phone, User } from 'lucide-react';
+import { getApiErrorMessage, post } from '../api/api';
+import type { AuthResponse, SignupPayload, UserRole } from '../api/types';
 import { AuthLayout } from '../components/auth/AuthLayout';
 import { useAuth } from '../context/auth';
 import '../components/auth/AuthForm.css';
@@ -9,6 +11,7 @@ import '../components/auth/AuthForm.css';
 export function SignUpPage() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const [role, setRole] = useState<UserRole>('customer');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -16,9 +19,10 @@ export function SignUpPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError('');
 
@@ -37,9 +41,15 @@ export function SignUpPage() {
       return;
     }
 
-    const digitCount = trimmedPhone.replace(/\D/g, '').length;
-    if (digitCount < 7) {
-      setError('Please enter a valid phone number.');
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    if (digitsOnly.length < 7 || digitsOnly.length > 15) {
+      setError('Please enter a valid phone number (7 to 15 digits).');
+      return;
+    }
+
+    const phoneNumberInt = Number(digitsOnly);
+    if (!Number.isSafeInteger(phoneNumberInt)) {
+      setError('Please enter a valid numeric phone number.');
       return;
     }
 
@@ -58,13 +68,34 @@ export function SignUpPage() {
       return;
     }
 
-    // Store authenticated user in context (API integration can plug in here)
-    login({
-      name: trimmedName,
-      email: trimmedEmail,
-      phone: trimmedPhone,
-    });
-    navigate('/');
+    setIsSubmitting(true);
+    try {
+      const response = await post<AuthResponse, SignupPayload>('/auth/signup', {
+        name: trimmedName,
+        email: trimmedEmail,
+        password,
+        phone_number: phoneNumberInt,
+        role,
+      });
+
+      login(
+        {
+          name: response.name,
+          email: trimmedEmail,
+          phone: digitsOnly,
+          role: response.role,
+        },
+        response.token,
+        true,
+      );
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(
+        getApiErrorMessage(err, 'Unable to create account. Please try again.'),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -83,6 +114,51 @@ export function SignUpPage() {
         )}
 
         <div className="auth-form__field">
+          <span id="signup-role-label" className="auth-form__label">
+            Account role
+          </span>
+          <div
+            className="auth-form__role-grid"
+            role="radiogroup"
+            aria-labelledby="signup-role-label"
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === 'customer'}
+              className={`auth-form__role-option ${
+                role === 'customer' ? 'auth-form__role-option--active' : ''
+              }`}
+              onClick={() => setRole('customer')}
+              disabled={isSubmitting}
+            >
+              <span className="auth-form__role-header">
+                <User size={16} strokeWidth={2.1} />
+                <span>Customer</span>
+              </span>
+              <span className="auth-form__role-desc">Book trips &amp; deals</span>
+            </button>
+
+            <button
+              type="button"
+              role="radio"
+              aria-checked={role === 'provider'}
+              className={`auth-form__role-option ${
+                role === 'provider' ? 'auth-form__role-option--active' : ''
+              }`}
+              onClick={() => setRole('provider')}
+              disabled={isSubmitting}
+            >
+              <span className="auth-form__role-header">
+                <Briefcase size={16} strokeWidth={2.1} />
+                <span>Provider</span>
+              </span>
+              <span className="auth-form__role-desc">List travel packages</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="auth-form__field">
           <label htmlFor="signup-name" className="auth-form__label">
             Full name
           </label>
@@ -96,6 +172,7 @@ export function SignUpPage() {
               placeholder="Hassan Al Mansoori"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -114,6 +191,7 @@ export function SignUpPage() {
               placeholder="hassan@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -132,6 +210,7 @@ export function SignUpPage() {
               placeholder="+971 50 123 4567"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -150,12 +229,14 @@ export function SignUpPage() {
               placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={isSubmitting}
             />
             <button
               type="button"
               className="auth-form__toggle-pw"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
+              disabled={isSubmitting}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
@@ -176,6 +257,7 @@ export function SignUpPage() {
               placeholder="Re-enter your password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
+              disabled={isSubmitting}
             />
           </div>
         </div>
@@ -186,6 +268,7 @@ export function SignUpPage() {
             className="auth-form__checkbox"
             checked={acceptedTerms}
             onChange={(e) => setAcceptedTerms(e.target.checked)}
+            disabled={isSubmitting}
           />
           <span>
             I agree to the{' '}
@@ -199,8 +282,12 @@ export function SignUpPage() {
           </span>
         </label>
 
-        <button type="submit" className="auth-form__submit">
-          Create account
+        <button
+          type="submit"
+          className="auth-form__submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
     </AuthLayout>
