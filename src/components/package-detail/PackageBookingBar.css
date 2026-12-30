@@ -113,8 +113,14 @@
   background-color: var(--color-teal-dark);
 }
 
-.pkg-booking__cta:active {
+.pkg-booking__cta:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.pkg-booking__cta:disabled {
+  background-color: var(--color-text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 /* Desktop sticky sidebar card */

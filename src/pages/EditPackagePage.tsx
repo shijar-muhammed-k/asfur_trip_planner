@@ -58,7 +58,9 @@ export function EditPackagePage() {
 
     Promise.all([
       get<ApiPackage>(`/packages/${id}`),
-      get<PackagesApiResponse>('/packages/'),
+      get<PackagesApiResponse>('/packages/', {
+        params: { page: 1, limit: 5000 },
+      }),
     ])
       .then(([pkg, catalogResponse]) => {
         if (cancelled) return;

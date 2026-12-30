@@ -33,6 +33,26 @@ export interface ApiDestination {
   country?: ApiCountry | null;
 }
 
+export interface ApiItinerary {
+  id: number;
+  day_sequence: number;
+  description: string;
+}
+
+export interface ApiDeparture {
+  id: number;
+  start_date: string;
+  end_date: string;
+  start_from: string;
+  end_from: string;
+  total_seat: number;
+  available_seat: number;
+  stay_place: string;
+  travel_mode_to: string;
+  travel_mode_from: string;
+  itineraries: ApiItinerary[];
+}
+
 export interface ApiPackage {
   id: number;
   name: string;
@@ -40,16 +60,25 @@ export interface ApiPackage {
   images: string[];
   destination_id: string;
   destination?: ApiDestination | null;
+  departures?: ApiDeparture[];
 }
 
 export interface CreatePackageResponse {
   message: string;
 }
 
-// GET /packages/ returns a raw array when cached in Redis, or { packages: [...] } on cache miss
+export interface PaginatedPackagesResponse {
+  data: ApiPackage[];
+  total: number;
+  page: number;
+  per_page: number;
+  pages: number;
+}
+
 export type PackagesApiResponse =
+  | PaginatedPackagesResponse
   | ApiPackage[]
-  | { packages?: ApiPackage[] };
+  | { packages?: ApiPackage[]; data?: ApiPackage[] };
 
 export function resolvePackageImageUrl(url: string): string {
   const trimmed = url.trim();
@@ -67,10 +96,50 @@ export function normalizePackagesResponse(
   if (Array.isArray(response)) {
     return response;
   }
-  if (response && Array.isArray(response.packages)) {
+  if (response && Array.isArray(response.data)) {
+    return response.data;
+  }
+  if (response && 'packages' in response && Array.isArray(response.packages)) {
     return response.packages;
   }
   return [];
+}
+
+export function normalizePaginatedPackages(
+  response: PackagesApiResponse,
+  fallbackPage = 1,
+  fallbackPerPage = 24,
+): PaginatedPackagesResponse {
+  if (
+    response &&
+    !Array.isArray(response) &&
+    'data' in response &&
+    Array.isArray(response.data) &&
+    'total' in response &&
+    typeof response.total === 'number'
+  ) {
+    const perPage = response.per_page || fallbackPerPage;
+    const total = response.total;
+    return {
+      data: response.data,
+      total,
+      page: response.page || fallbackPage,
+      per_page: perPage,
+      pages:
+        typeof response.pages === 'number'
+          ? response.pages
+          : Math.ceil(total / perPage),
+    };
+  }
+
+  const data = normalizePackagesResponse(response);
+  return {
+    data,
+    total: data.length,
+    page: fallbackPage,
+    per_page: fallbackPerPage,
+    pages: data.length > 0 ? 1 : 0,
+  };
 }
 
 export interface DestinationOption {

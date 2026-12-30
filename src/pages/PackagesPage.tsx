@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   Images,
   MapPin,
@@ -13,7 +15,7 @@ import {
 } from 'lucide-react';
 import { get, getApiErrorMessage } from '../api/api';
 import {
-  normalizePackagesResponse,
+  normalizePaginatedPackages,
   resolvePackageImageUrl,
   type ApiPackage,
   type PackagesApiResponse,
@@ -42,12 +44,23 @@ export function PackagesPage({
   const isProvider = user?.role === 'provider';
 
   const [packages, setPackages] = useState<ApiPackage[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('ALL');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [refreshTick, setRefreshTick] = useState(0);
+
+  // Debounce server-side search input
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch(searchQuery.trim());
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
   const loadPackages = useCallback(() => {
     setIsLoading(true);
@@ -55,14 +68,36 @@ export function PackagesPage({
     setRefreshTick((tick) => tick + 1);
   }, []);
 
+  const handlePageChange = (nextPage: number) => {
+    if (nextPage < 1 || (totalPages > 0 && nextPage > totalPages)) return;
+    if (nextPage === currentPage) return;
+    setIsLoading(true);
+    setError('');
+    setCurrentPage(nextPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   useEffect(() => {
     let cancelled = false;
+    const params: { page: number; limit: number; search?: string } = {
+      page: currentPage,
+      limit: PAGE_SIZE,
+    };
+    if (debouncedSearch) {
+      params.search = debouncedSearch;
+    }
 
-    get<PackagesApiResponse>(endpoint)
+    get<PackagesApiResponse>(endpoint, { params })
       .then((response) => {
-        if (!cancelled) {
-          setPackages(normalizePackagesResponse(response));
-        }
+        if (cancelled) return;
+        const paginated = normalizePaginatedPackages(
+          response,
+          currentPage,
+          PAGE_SIZE,
+        );
+        setPackages(paginated.data);
+        setTotalCount(paginated.total);
+        setTotalPages(paginated.pages);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -80,7 +115,7 @@ export function PackagesPage({
     return () => {
       cancelled = true;
     };
-  }, [endpoint, refreshTick]);
+  }, [endpoint, currentPage, debouncedSearch, refreshTick]);
 
   const countries = useMemo(() => {
     const map = new Map<string, string>();
@@ -97,41 +132,33 @@ export function PackagesPage({
   }, [packages]);
 
   const filteredPackages = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return packages.filter((pkg) => {
-      if (
-        selectedCountry !== 'ALL' &&
-        pkg.destination?.country_code !== selectedCountry
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      const nameMatch = pkg.name.toLowerCase().includes(q);
-      const descMatch = pkg.description.toLowerCase().includes(q);
-      const destMatch = pkg.destination?.destination
-        ?.toLowerCase()
-        .includes(q);
-      const countryMatch = pkg.destination?.country?.name
-        ?.toLowerCase()
-        .includes(q);
-      return Boolean(nameMatch || descMatch || destMatch || countryMatch);
-    });
-  }, [packages, searchQuery, selectedCountry]);
+    if (selectedCountry === 'ALL') return packages;
+    return packages.filter(
+      (pkg) => pkg.destination?.country_code === selectedCountry,
+    );
+  }, [packages, selectedCountry]);
 
-  const visiblePackages = useMemo(
-    () => filteredPackages.slice(0, visibleCount),
-    [filteredPackages, visibleCount],
-  );
-
-  const remainingCount = filteredPackages.length - visiblePackages.length;
   const hasActiveFilters =
     searchQuery.trim().length > 0 || selectedCountry !== 'ALL';
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    if (currentPage !== 1) {
+      setCurrentPage(1);
+    }
+  };
+
   const handleClearFilters = () => {
     setSearchQuery('');
+    setDebouncedSearch('');
     setSelectedCountry('ALL');
-    setVisibleCount(PAGE_SIZE);
+    setIsLoading(true);
+    setError('');
+    setCurrentPage(1);
   };
+
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, totalCount);
 
   return (
     <section className="packages-page">
@@ -141,7 +168,7 @@ export function PackagesPage({
             <h1 className="packages-page__title">{title}</h1>
             {!isLoading && !error && (
               <span className="packages-page__count">
-                {filteredPackages.length.toLocaleString()}
+                {totalCount.toLocaleString()}
               </span>
             )}
           </div>
@@ -177,22 +204,16 @@ export function PackagesPage({
           <input
             type="search"
             className="packages-page__search-input"
-            placeholder="Search by package name, destination, or country..."
+            placeholder="Search by package name..."
             value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
+            onChange={(e) => handleSearchChange(e.target.value)}
             aria-label="Search packages"
           />
           {searchQuery && (
             <button
               type="button"
               className="packages-page__clear-input"
-              onClick={() => {
-                setSearchQuery('');
-                setVisibleCount(PAGE_SIZE);
-              }}
+              onClick={() => handleSearchChange('')}
               aria-label="Clear search"
             >
               <X size={15} />
@@ -205,11 +226,8 @@ export function PackagesPage({
           <select
             className="packages-page__select"
             value={selectedCountry}
-            onChange={(e) => {
-              setSelectedCountry(e.target.value);
-              setVisibleCount(PAGE_SIZE);
-            }}
-            aria-label="Filter by country"
+            onChange={(e) => setSelectedCountry(e.target.value)}
+            aria-label="Filter current page by country"
           >
             <option value="ALL">All countries ({countries.length})</option>
             {countries.map((country) => (
@@ -283,10 +301,10 @@ export function PackagesPage({
         </div>
       )}
 
-      {!isLoading && !error && visiblePackages.length > 0 && (
+      {!isLoading && !error && filteredPackages.length > 0 && (
         <>
           <div className="packages-page__grid">
-            {visiblePackages.map((pkg) => {
+            {filteredPackages.map((pkg) => {
               const primaryImage = pkg.images?.[0]
                 ? resolvePackageImageUrl(pkg.images[0])
                 : '';
@@ -297,7 +315,11 @@ export function PackagesPage({
 
               return (
                 <article key={pkg.id} className="api-pkg-card">
-                  <div className="api-pkg-card__media">
+                  <Link
+                    to={`/packages/${pkg.id}`}
+                    className="api-pkg-card__media"
+                    aria-label={`View details for ${pkg.name}`}
+                  >
                     {primaryImage ? (
                       <img
                         src={primaryImage}
@@ -323,10 +345,15 @@ export function PackagesPage({
                         {countryCode}
                       </span>
                     )}
-                  </div>
+                  </Link>
 
                   <div className="api-pkg-card__body">
-                    <h2 className="api-pkg-card__title">{pkg.name}</h2>
+                    <Link
+                      to={`/packages/${pkg.id}`}
+                      className="api-pkg-card__title-link"
+                    >
+                      <h2 className="api-pkg-card__title">{pkg.name}</h2>
+                    </Link>
 
                     <div className="api-pkg-card__location">
                       <MapPin size={14} strokeWidth={2.1} />
@@ -342,15 +369,23 @@ export function PackagesPage({
 
                     <div className="api-pkg-card__footer">
                       <span className="api-pkg-card__id">ID #{pkg.id}</span>
-                      {allowEdit && (
+                      <div className="api-pkg-card__footer-actions">
                         <Link
-                          to={`/packages/${pkg.id}/edit`}
-                          className="api-pkg-card__edit-btn"
+                          to={`/packages/${pkg.id}`}
+                          className="api-pkg-card__view-link"
                         >
-                          <Pencil size={13} strokeWidth={2.2} />
-                          <span>Edit</span>
+                          View Details
                         </Link>
-                      )}
+                        {allowEdit && (
+                          <Link
+                            to={`/packages/${pkg.id}/edit`}
+                            className="api-pkg-card__edit-btn"
+                          >
+                            <Pencil size={13} strokeWidth={2.2} />
+                            <span>Edit</span>
+                          </Link>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -360,17 +395,37 @@ export function PackagesPage({
 
           <div className="packages-page__pagination">
             <p className="packages-page__pagination-info">
-              Showing {visiblePackages.length.toLocaleString()} of{' '}
-              {filteredPackages.length.toLocaleString()} packages
+              {selectedCountry === 'ALL' && totalCount > 0
+                ? `Showing ${rangeStart.toLocaleString()}–${rangeEnd.toLocaleString()} of ${totalCount.toLocaleString()} packages`
+                : `Showing ${filteredPackages.length.toLocaleString()} packages on page ${currentPage}`}
             </p>
-            {remainingCount > 0 && (
-              <button
-                type="button"
-                className="packages-page__secondary-btn packages-page__load-more"
-                onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
-              >
-                Load {Math.min(PAGE_SIZE, remainingCount)} more
-              </button>
+
+            {totalPages > 1 && (
+              <div className="packages-page__pager">
+                <button
+                  type="button"
+                  className="packages-page__secondary-btn"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage <= 1}
+                >
+                  <ChevronLeft size={16} />
+                  <span>Previous</span>
+                </button>
+
+                <span className="packages-page__page-indicator">
+                  Page {currentPage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  className="packages-page__secondary-btn"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage >= totalPages}
+                >
+                  <span>Next</span>
+                  <ChevronRight size={16} />
+                </button>
+              </div>
             )}
           </div>
         </>

@@ -87,7 +87,9 @@ export function AddPackagePage() {
     if (!isProvider) return;
     let cancelled = false;
 
-    get<PackagesApiResponse>('/packages/')
+    get<PackagesApiResponse>('/packages/', {
+      params: { page: 1, limit: 5000 },
+    })
       .then((response) => {
         if (!cancelled) {
           const packages = normalizePackagesResponse(response);
