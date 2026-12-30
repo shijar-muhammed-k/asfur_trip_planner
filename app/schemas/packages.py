@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from fastapi import UploadFile
 from uuid import UUID
 
-from schemas.user import UserSchema
+from schemas.departures import DepartureGetSchema
 
 class DestinationSchema(BaseModel):
     id: UUID
@@ -17,6 +17,7 @@ class PackageGetSchema(BaseModel):
     images: list[str]
     destination_id: UUID
     destination: DestinationSchema
+    departures: list[DepartureGetSchema]
 
 class PackagePostSchema(BaseModel):
     name: str
@@ -29,3 +30,12 @@ class PackageEditSchema(BaseModel):
     name: str
     description: str
     destination_id: str
+    
+
+class PaginatedPackagesSchema(BaseModel):
+    data: list[PackageGetSchema]
+    total: int
+    page: int
+    per_page: int
+    pages: int
+    
