@@ -28,8 +28,11 @@ export function PackageBookingBar({
 
   const handleBook = () => {
     if (isSoldOut) return;
+    if (onBook) {
+      onBook();
+      return;
+    }
     setBooked(true);
-    onBook?.();
     window.setTimeout(() => setBooked(false), 2200);
   };
 

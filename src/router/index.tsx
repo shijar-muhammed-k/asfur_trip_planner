@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { MobileShell } from '../components/layout/MobileShell';
 import { AddPackagePage } from '../pages/AddPackagePage';
+import { CheckoutPage } from '../pages/CheckoutPage';
 import { ComingSoonPage } from '../pages/ComingSoonPage';
 import { EditPackagePage } from '../pages/EditPackagePage';
 import { HomePage } from '../pages/HomePage';
@@ -46,6 +47,10 @@ export const router = createBrowserRouter([
       {
         path: 'packages/:id/edit',
         element: <EditPackagePage />,
+      },
+      {
+        path: 'checkout/:packageId/:departureId',
+        element: <CheckoutPage />,
       },
       {
         path: '*',

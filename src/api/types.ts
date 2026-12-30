@@ -41,6 +41,7 @@ export interface ApiItinerary {
 
 export interface ApiDeparture {
   id: number;
+  price?: number;
   start_date: string;
   end_date: string;
   start_from: string;
@@ -51,6 +52,18 @@ export interface ApiDeparture {
   travel_mode_to: string;
   travel_mode_from: string;
   itineraries: ApiItinerary[];
+}
+
+export interface BookingRequestPayload {
+  total_passengers: number;
+  coupon_code?: string;
+}
+
+export interface BookingResponse {
+  status?: string;
+  message?: string;
+  total_amount?: number;
+  discount_amount?: number;
 }
 
 export interface ApiPackage {

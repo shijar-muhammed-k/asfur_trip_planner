@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -98,6 +98,7 @@ function renderCountryMarker(code?: string) {
 
 export function PackageDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const isNumericId = Boolean(id && /^\d+$/.test(id));
 
   const [apiPackage, setApiPackage] = useState<ApiPackage | null>(null);
@@ -371,10 +372,25 @@ export function PackageDetailPage() {
 
             <aside className="pkg-detail-page__aside">
               <PackageBookingBar
+                pricePerPerson={activeDeparture?.price}
                 metaLabel={durationInfo?.label}
                 availableSeats={activeDeparture?.available_seat}
                 totalSeats={activeDeparture?.total_seat}
                 dateRangeLabel={dateRangeLabel}
+                onBook={
+                  activeDeparture
+                    ? () =>
+                        navigate(
+                          `/checkout/${apiPackage.id}/${activeDeparture.id}`,
+                          {
+                            state: {
+                              pkg: apiPackage,
+                              departure: activeDeparture,
+                            },
+                          },
+                        )
+                    : undefined
+                }
               />
             </aside>
           </div>
