@@ -17,6 +17,7 @@ from models.departures import Departure
 from models.destinations import Destination
 from schemas.packages import PackageGetSchema, PackagePostSchema, PackageEditSchema, PaginatedPackagesSchema
 from common.uploads import save_image
+from utils.package_details_validation import check_itinerary_days_consistency, check_dates_compatibility
 
 router = APIRouter()
 
@@ -157,6 +158,25 @@ async def create_package(
 ):
     images = [save_image(image) for image in data.images]
 
+    departures_details = data.model_dump(exclude={"images"}).get("departures")
+    
+    for departure in departures_details:
+        date_check = check_dates_compatibility(
+            departure.get('start_date'),
+            departure.get('end_date')
+        )
+
+        res = check_itinerary_days_consistency(
+            departure.get('start_date'),
+            departure.get('end_date'),
+            departure.get('itineraries')
+        )
+        
+        if res is not True:
+            raise res
+        if date_check is not True:
+            raise date_check
+    
     package = Package(
         **data.model_dump(exclude={"images"}),
         images=images,
@@ -198,7 +218,7 @@ async def update_package_details(
     db: Depends = Depends(get_db),
     user: Depends = Depends(get_current_user)
 ):
-    query = select(Package).where(Package.id == package_id and Package.user_id == user.id)
+    query = select(Package).where(Package.id == package_id, Package.user_id == user.id)
     package = db.scalar(query)
     if package is None:
         raise HTTPException(
