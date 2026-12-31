@@ -1,8 +1,13 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import { AiChatWidget } from '../ai/AiChatWidget';
 import { AppHeader } from './AppHeader';
 import './MobileShell.css';
 
 export function MobileShell() {
+  const { pathname } = useLocation();
+  const isFullChatPage =
+    pathname === '/custom-trip' || pathname === '/ai-planner';
+
   return (
     <div className="app-shell">
       <AppHeader hasUnreadNotifications />
@@ -28,6 +33,8 @@ export function MobileShell() {
           </span>
         </div>
       </footer>
+
+      {!isFullChatPage && <AiChatWidget />}
     </div>
   );
 }

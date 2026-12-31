@@ -159,6 +159,16 @@ export interface CreatePackageResponse {
   message: string;
 }
 
+export interface AiChatRequest {
+  message: string;
+  thread_id?: string | null;
+}
+
+export interface AiChatResponse {
+  thread_id: string;
+  message: string;
+}
+
 export interface PaginatedPackagesResponse {
   data: ApiPackage[];
   total: number;

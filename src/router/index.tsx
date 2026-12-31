@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { MobileShell } from '../components/layout/MobileShell';
 import { AddPackagePage } from '../pages/AddPackagePage';
+import { AiChatPage } from '../pages/AiChatPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
 import { ComingSoonPage } from '../pages/ComingSoonPage';
 import { EditPackagePage } from '../pages/EditPackagePage';
@@ -82,6 +83,14 @@ export const router = createBrowserRouter([
       {
         path: 'checkout/:packageId/:departureId',
         element: <CheckoutPage />,
+      },
+      {
+        path: 'custom-trip',
+        element: <AiChatPage />,
+      },
+      {
+        path: 'ai-planner',
+        element: <AiChatPage />,
       },
       {
         path: '*',
