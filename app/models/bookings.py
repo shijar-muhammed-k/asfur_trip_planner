@@ -8,6 +8,7 @@ from sqlalchemy import ForeignKey
 
 from db.database import Base
 from models.users import User
+from models.departures import Departure
 
 class Booking(Base):
     __tablename__ = "bookings"
