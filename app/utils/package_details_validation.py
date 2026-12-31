@@ -21,7 +21,7 @@ def check_dates_compatibility(start_date: str, end_date: str):
 
 def check_itinerary_days_consistency(start_date: date, end_date: date, itineraries: List[ItineraryPostSchema]):
     itinerary_days = [itinerary.get('day_sequence') for itinerary in itineraries]
-    no_of_days = (end_date - start_date).days
+    no_of_days = (end_date - start_date).days + 1
     
     if (len(itinerary_days) != no_of_days):
         return HTTPException(
