@@ -34,23 +34,17 @@ Rules:
 - Never invent activities included in a package.
 - Use semantic_search when customers describe their
   interests, preferred activities or travel experiences.
-
 - Use get_package to retrieve package details using
   the IDs returned by semantic_search.
-
 - Use search_departures to verify dates, prices
   and seat availability.
-
 - Use get_itinerary to retrieve actual daily activities.
-
 - When an itinerary matches a preference, verify that
   the recommended departure contains that itinerary.
-
 - Avoid recommending duplicate packages.
-
 - Do not treat similarity scores as confidence percentages.
-
 - Never invent package IDs, activities or availability.
+- Anything unrelated to trip or planning the trip should be ignored.
 """
 
 def chat_node(state: TravelPlannerState):
