@@ -13,7 +13,7 @@ from core.identity import get_current_user
 from schemas.user import UserSchema
 from db.database import get_db
 from models.packages import Package
-from models.departures import Departure
+from models.departures import Departure, Itinerary
 from models.destinations import Destination
 from schemas.packages import PackageGetSchema, PackagePostSchema, PackageEditSchema, PaginatedPackagesSchema
 from common.uploads import save_image
@@ -156,8 +156,6 @@ async def create_package(
     db: Session = Depends(get_db),
     user: UserSchema = Depends(get_current_user)
 ):
-    images = [save_image(image) for image in data.images]
-
     departures_details = data.model_dump(exclude={"images"}).get("departures")
     
     for departure in departures_details:
@@ -176,11 +174,23 @@ async def create_package(
             raise res
         if date_check is not True:
             raise date_check
+  
+    images = [save_image(image) for image in data.images]
     
     package = Package(
-        **data.model_dump(exclude={"images"}),
+        **data.model_dump(exclude={"images", "departures"}),
         images=images,
-        user_id = user.id
+        user_id = user.id,
+        departures=[
+        Departure(
+            **departure.model_dump(exclude={"itineraries"}),
+                itineraries=[
+                    Itinerary(**itinerary.model_dump())
+                    for itinerary in departure.itineraries
+                ]
+            )
+            for departure in data.departures
+        ]
     )
 
     db.add(package)
