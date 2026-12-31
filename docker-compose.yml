@@ -29,6 +29,8 @@ services:
   redis:
     image: redis:7-alpine
     container_name: asfur_redis
+    command: redis-server --appendonly yes
+    restart: unless-stopped
     volumes:
       - redis_data:/data
 

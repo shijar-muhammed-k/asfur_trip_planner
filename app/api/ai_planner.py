@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from agent.graph import graph
 from schemas.chat import ChatRequest, ChatResponse
+from common.logger import log_agent_messages
 
 router = APIRouter()
 
@@ -32,6 +33,8 @@ def chat(
         raise HTTPException(status_code=500, detail="I'm not sure if I can plan this trip. Please try a different query.")
     except Exception:
         raise HTTPException(status_code=500, detail="Internal error. Please try again later.")
+    
+    log_agent_messages(result["messages"], thread_id)
 
     return ChatResponse(
         thread_id=thread_id,
