@@ -3,3 +3,4 @@
 **/*.pyc
 .Ds_Store
 **/uploads/**
+**/logs/**
